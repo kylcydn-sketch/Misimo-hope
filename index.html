@@ -1,0 +1,1071 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Misimo Hope SHG</title><meta name="claude:viewport-fit-sides" content="cover"><meta name="claude:search" content="A records portal for the Misimo Hope self-help group. Members sign in with their name and ID number to see their own shares, dividends, loans, welfare, projects and performance. Group admins sign in to post records and daily activities. Green and gold ledger-style layout."><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap"><style id="app-style">/* Layout: one centred column. Login is a green ledger-paper panel beside a sign-in card; the portals are tab rails over tiles, tables and forms. */
+:root{
+  --bg:#f2f5f3; --surface:#ffffff; --surface-2:#e8eeeb; --ink:#14231f; --ink-2:#4a5e57; --line:#d3ddd8;
+  --primary:#0f5c4d; --primary-ink:#ffffff; --accent:#e0a526; --accent-ink:#3b2a00;
+  --good:#1f7a45; --good-bg:#dff0e6; --warn:#8f5400; --warn-bg:#fbeed0; --bad:#b3372b; --bad-bg:#f8e0dc;
+  --f-display:'Space Grotesk',system-ui,sans-serif; --f-body:'Inter',system-ui,sans-serif;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1714; --surface:#14221e; --surface-2:#1b2d28; --ink:#e6efeb; --ink-2:#9db3aa; --line:#2a3f38;
+    --primary:#3fb59a; --primary-ink:#06231c; --accent:#f0b73a; --accent-ink:#2b1e00;
+    --good:#58c58a; --good-bg:#17332a; --warn:#e8a54a; --warn-bg:#3a2d12; --bad:#ef7d70; --bad-bg:#3b1d19;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1714; --surface:#14221e; --surface-2:#1b2d28; --ink:#e6efeb; --ink-2:#9db3aa; --line:#2a3f38;
+  --primary:#3fb59a; --primary-ink:#06231c; --accent:#f0b73a; --accent-ink:#2b1e00;
+  --good:#58c58a; --good-bg:#17332a; --warn:#e8a54a; --warn-bg:#3a2d12; --bad:#ef7d70; --bad-bg:#3b1d19;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 var(--f-body);
+  padding-block:0; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+h1,h2,h3{font-family:var(--f-display); margin:0; text-wrap:balance; line-height:1.2}
+h2{font-size:1.25rem} h3{font-size:1.05rem}
+p{margin:0}
+button,input,select,textarea{font:inherit; color:inherit}
+.shell{max-width:1040px; margin:0 auto; padding-block:20px 96px}
+.muted{color:var(--ink-2)}
+.small{font-size:.85rem}
+.num{font-variant-numeric:tabular-nums}
+.right{text-align:right}
+
+/* header */
+.top{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px}
+.brand{display:flex; align-items:center; gap:10px; min-width:0}
+.brand svg{flex:none}
+.brand b{font-family:var(--f-display); font-size:1.15rem; display:block; line-height:1.1}
+.brand span{font-size:.8rem; color:var(--ink-2)}
+.who{display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-width:0}
+.who .name{font-weight:600; overflow-wrap:anywhere}
+
+/* login */
+.login{display:grid; gap:20px; grid-template-columns:1fr; align-items:stretch}
+@media (min-width:820px){.login{grid-template-columns:1.1fr 1fr}}
+.hero{
+  position:relative; border-radius:16px; background-color:var(--primary); color:var(--primary-ink);
+  padding:28px 24px 28px 64px; min-height:220px; overflow:hidden;
+  background-image:repeating-linear-gradient(to bottom, transparent 0 31px, rgba(255,255,255,.12) 31px 32px);
+}
+.hero::before{content:""; position:absolute; left:44px; top:0; bottom:0; width:2px; background:var(--accent); opacity:.8}
+.hero .eyebrow{font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; opacity:.85}
+.hero h1{font-size:clamp(2rem,6vw,3.1rem); margin:10px 0 12px}
+.hero p{max-width:34ch; opacity:.92}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:22px}
+.card h2{margin-bottom:4px}
+.seg{display:inline-flex; background:var(--surface-2); border-radius:999px; padding:3px; gap:2px; margin:14px 0 16px}
+.seg button{border:0; background:transparent; padding:7px 16px; border-radius:999px; cursor:pointer; color:var(--ink-2); font-weight:500}
+.seg button[aria-selected="true"]{background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.15)}
+
+/* forms */
+label{display:block; font-size:.82rem; font-weight:600; color:var(--ink-2); margin-bottom:4px}
+input,select,textarea{
+  width:100%; min-width:0; background:var(--surface); border:1px solid var(--line); border-radius:8px;
+  padding:9px 11px; min-height:40px;
+}
+textarea{min-height:76px; resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--primary); outline-offset:2px}
+.form{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); align-items:end}
+.form .wide{grid-column:1/-1}
+.stack{display:grid; gap:12px}
+.err{color:var(--bad); background:var(--bad-bg); padding:8px 10px; border-radius:8px; font-size:.9rem}
+.ok{color:var(--good); background:var(--good-bg); padding:8px 10px; border-radius:8px; font-size:.9rem}
+.note{background:var(--warn-bg); color:var(--warn); padding:10px 12px; border-radius:8px; font-size:.9rem}
+
+/* buttons */
+.btn{border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:8px 14px; cursor:pointer; font-weight:600; min-height:40px}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--primary); color:var(--primary-ink); border-color:var(--primary)}
+.btn.primary:hover{filter:brightness(1.08); background:var(--primary)}
+.btn.gold{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+.btn.sm{padding:4px 10px; min-height:30px; font-size:.85rem}
+.btn.danger{color:var(--bad); border-color:var(--bad)}
+.btn[disabled]{opacity:.55; cursor:default}
+.xbtn{border:0; background:transparent; color:var(--bad); cursor:pointer; font-size:1.1rem; line-height:1; padding:4px 8px; border-radius:6px}
+.xbtn:hover{background:var(--bad-bg)}
+
+/* navigation */
+.tabs{display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:16px; scrollbar-width:thin}
+.tab{flex:none; border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:7px 14px; cursor:pointer; font-weight:500; color:var(--ink-2)}
+.tab[aria-selected="true"]{background:var(--primary); color:var(--primary-ink); border-color:var(--primary)}
+
+/* tiles */
+.tiles{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin-bottom:18px}
+.tile{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px}
+.tile .l{font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-2)}
+.tile .v{font-family:var(--f-display); font-size:1.45rem; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.tile.hl{border-color:var(--accent); box-shadow:inset 0 -3px 0 var(--accent)}
+
+/* panels, tables */
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:16px}
+.panel > h3{margin-bottom:10px}
+.panel-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums}
+th{font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-2); text-align:left; font-weight:600; padding:8px 10px; border-bottom:2px solid var(--line); white-space:nowrap}
+td{padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.right,th.right{text-align:right}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:var(--surface-2)}
+.pill{display:inline-block; padding:2px 10px; border-radius:999px; font-size:.78rem; font-weight:600; background:var(--surface-2); color:var(--ink-2); white-space:nowrap}
+.pill.good{background:var(--good-bg); color:var(--good)}
+.pill.warn{background:var(--warn-bg); color:var(--warn)}
+.pill.bad{background:var(--bad-bg); color:var(--bad)}
+.empty{border:1.5px dashed var(--line); border-radius:var(--radius); padding:22px; text-align:center; color:var(--ink-2); display:grid; gap:10px; justify-items:center}
+.bar{height:8px; border-radius:99px; background:var(--surface-2); overflow:hidden}
+.bar > i{display:block; height:100%; background:var(--primary)}
+.loan{border:1px solid var(--line); border-radius:var(--radius); padding:12px; margin-bottom:12px; display:grid; gap:8px}
+.loan-top{display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center}
+.feed{display:grid; gap:0}
+.feed article{padding:11px 0; border-bottom:1px solid var(--line); display:grid; gap:2px}
+.feed article:last-child{border-bottom:0}
+.feed .when{font-size:.8rem; color:var(--ink-2)}
+.cols{display:grid; gap:16px; grid-template-columns:1fr}
+@media (min-width:860px){.cols.two{grid-template-columns:1fr 1fr}}
+.kv{display:grid; grid-template-columns:auto 1fr; gap:6px 14px}
+.kv dt{color:var(--ink-2)} .kv dd{margin:0; font-weight:600; overflow-wrap:anywhere}
+.row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+
+/* save bar + toast */
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top, 0px); z-index:10; background:var(--bg)}
+.savebar{
+  position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--surface); border-top:1px solid var(--line);
+  padding:10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap;
+}
+.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(76px + env(safe-area-inset-bottom, 0px)); background:var(--ink); color:var(--bg); padding:9px 16px; border-radius:999px; z-index:30; font-size:.9rem; max-width:90vw}
+.splash{min-height:60vh; display:grid; place-items:center; color:var(--ink-2)}
+@media (prefers-reduced-motion:no-preference){.tab,.btn{transition:background .15s}}
+a.btn{display:inline-block; text-decoration:none; text-align:center; color:inherit}
+a.btn.gold{color:var(--accent-ink)}
+
+/* reports */
+.report{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:24px}
+.rep-brand{display:flex; align-items:center; gap:10px; margin-bottom:14px}
+.rep-brand b{display:block; font-family:var(--f-display); font-size:1.05rem}
+.report h2{font-size:1.5rem}
+.rsec{margin-top:18px}
+.rsec h3{margin-bottom:8px; font-size:1rem}
+.rt th,.rt td{padding:6px 8px; font-size:.9rem}
+.rt tfoot td{font-weight:700; border-top:2px solid var(--line); border-bottom:0}
+.sign{display:flex; gap:28px; margin-top:44px; flex-wrap:wrap}
+.sign div{flex:1; min-width:140px}
+.sign i{display:block; border-bottom:1px solid var(--ink); height:30px}
+.sign span{font-size:.8rem; color:var(--ink-2)}
+@page{margin:14mm}
+@media print{
+  :root,:root:not([data-theme="light"]),:root[data-theme="dark"]{
+    --bg:#fff!important; --surface:#fff!important; --surface-2:#f0f0f0!important; --ink:#000!important; --ink-2:#333!important; --line:#999!important;
+    --primary:#0f5c4d!important; --good:#0f5c2e!important; --warn:#7a4800!important; --bad:#9c2a20!important; color-scheme:light!important;
+  }
+  body{background:#fff!important; padding:0; font-size:11pt}
+  body::before{display:none}
+  .noprint,.top,.tabs,.savebar,.toast,.xbtn{display:none!important}
+  .shell{max-width:none; padding:0}
+  .report{border:0; padding:0; background:#fff}
+  .scroll{overflow:visible}
+  tr{break-inside:avoid}
+  .rsec h3{break-after:avoid}
+  .pill{background:#fff!important; color:#000!important; border:1px solid #999}
+}
+</style><div id="root"></div><script type="application/json" id="vault">{"v":1,"iter":200000,"ts":1797770829196,"gs":"EmFMsilfeLXRzkCS","admin":{"salt":"UwaaRc/ifyt90L+eYRqBYA==","iv":"xRUsLkfF28GQ/snp","ct":"QYWLv8j7szbUdcdSZCobMy3aIrJFyY/ldEhbqY3reRRg5UgRwcvuIh5EISY3pp47zZC2YVy9KeYcZRThuhM8pa6jG4NokvZVgQVFqbgXqHyITGv+w+VBsPJneMiQ+QLMMR1UlhE5Ch/Q72CMUA=="},"members":[]}</script><script id="app-code">(function () {
+'use strict';
+
+/* ---------- constants ---------- */
+var TITLE = 'Misimo Hope SHG';
+var SEARCH = 'A records portal for the Misimo Hope self-help group. Members sign in with their name and ID number to see their own shares, dividends, loans, welfare, projects and performance. Group admins sign in to post records and daily activities. Green and gold ledger-style layout.';
+var RESET = ':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
+var FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap';
+var ITER = 200000;
+var GRADES = ['Excellent', 'Good', 'Fair', 'Needs improvement'];
+var REPAY = ['No loans yet', 'Always on time', 'Mostly on time', 'Sometimes late', 'Often late'];
+var PSTATUS = ['Planning', 'Ongoing', 'Completed', 'On hold'];
+var AKINDS = ['Meeting', 'Contribution', 'Loan', 'Welfare', 'Project', 'Other'];
+var CATS = ['Member contributions', 'Loan repayments', 'Loan interest', 'Fines', 'Loans given out', 'Welfare payout', 'Project income', 'Project expense', 'Dividends paid', 'Bank charges', 'Other'];
+
+/* ---------- small helpers ---------- */
+var enc = new TextEncoder(), dec = new TextDecoder();
+function $(s, r) { return (r || document).querySelector(s); }
+function pad(n) { return String(n).padStart(2, '0'); }
+function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function daysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function uid() { return Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4); }
+function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; }
+function kes(n) { return 'KSh ' + (Math.round(n * 100) / 100).toLocaleString('en-KE', { maximumFractionDigits: 2 }); }
+function fdate(s) { if (!s) return ''; var d = new Date(s + 'T00:00:00'); return isNaN(d) ? s : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+function sum(a, f) { return (a || []).reduce(function (t, x) { return t + (f ? f(x) : x); }, 0); }
+function byDate(a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || (b.created || 0) - (a.created || 0); }
+function first(s) { return String(s || '').trim().split(/\s+/)[0] || ''; }
+
+function h(tag, props) {
+  var e = document.createElement(tag);
+  if (props) for (var k in props) {
+    var v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'value') e.value = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  var kids = Array.prototype.slice.call(arguments, 2).flat(Infinity);
+  kids.forEach(function (c) {
+    if (c == null || c === false) return;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  });
+  return e;
+}
+
+var fid = 0;
+function nextId() { return 'f' + (++fid); }
+function I(type, name, props) { return h('input', Object.assign({ type: type, name: name, id: nextId() }, props || {})); }
+function M(name, props) { return I('number', name, Object.assign({ step: '0.01', min: '0', inputmode: 'decimal', required: true }, props || {})); }
+function D(name) { return I('date', name, { value: today() }); }
+function Sel(name, opts, val) { return h('select', { name: name, id: nextId() }, opts.map(function (o) { return h('option', { value: o, selected: o === val, text: o || 'Not rated' }); })); }
+function F(label, input, cls) { return h('div', { class: cls || null }, h('label', { for: input.id, text: label }), input); }
+function pill(text, kind) { return h('span', { class: 'pill' + (kind ? ' ' + kind : ''), text: text }); }
+function formData(e) { return Object.fromEntries(new FormData(e.target)); }
+
+function delBtn(fn) {
+  var b = h('button', { class: 'xbtn', type: 'button', title: 'Delete', text: '\u00d7' });
+  var armed = false, t;
+  b.addEventListener('click', function () {
+    if (!armed) {
+      armed = true; b.textContent = 'Delete?'; b.style.fontSize = '.8rem';
+      t = setTimeout(function () { armed = false; b.textContent = '\u00d7'; b.style.fontSize = ''; }, 3000);
+    } else { clearTimeout(t); fn(); }
+  });
+  return b;
+}
+
+function table(cols, rows, empty, onrow) {
+  if (!rows.length) return h('div', { class: 'empty', text: empty });
+  return h('div', { class: 'scroll' }, h('table', null,
+    h('thead', null, h('tr', null, cols.map(function (c) { return h('th', { class: c.cls || null, text: c.h }); }))),
+    h('tbody', null, rows.map(function (r) {
+      return h('tr', { class: onrow ? 'click' : null, onclick: onrow ? function () { onrow(r); } : null },
+        cols.map(function (c) { return h('td', { class: c.cls || null }, c.f(r)); }));
+    }))));
+}
+
+function toast(msg) {
+  var t = h('div', { class: 'toast', role: 'status', text: msg });
+  document.body.append(t);
+  setTimeout(function () { t.remove(); }, 2800);
+}
+
+/* ---------- crypto ---------- */
+function toB64(buf) {
+  var u = new Uint8Array(buf), s = '';
+  for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function fromB64(s) {
+  var b = atob(s), u = new Uint8Array(b.length);
+  for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return u;
+}
+async function deriveKey(secret, salt, iter) {
+  var base = await crypto.subtle.importKey('raw', enc.encode(secret), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+}
+async function seal(key, obj) {
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, enc.encode(JSON.stringify(obj)));
+  return { iv: toB64(iv), ct: toB64(ct) };
+}
+async function open(key, blob) {
+  var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(blob.iv) }, key, fromB64(blob.ct));
+  return JSON.parse(dec.decode(pt));
+}
+function normName(s) { return String(s || '').toLowerCase().replace(/[^\p{L}\s]/gu, ' ').split(/\s+/).filter(Boolean).sort().join(' '); }
+function normId(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
+function secretOf(name, id) { return normName(name) + '|' + normId(id); }
+async function hintOf(gs, name) {
+  var d = await crypto.subtle.digest('SHA-256', enc.encode(gs + '|' + normName(name)));
+  return Array.prototype.map.call(new Uint8Array(d).slice(0, 6), function (b) { return pad(b.toString(16)); }).join('');
+}
+
+/* ---------- data model ---------- */
+function emptyData() { return { group: 'Misimo Hope SHG', members: [], activities: [], records: [], updated: Date.now() }; }
+function newMember(name, nid, phone) {
+  return { uid: uid(), name: name, nid: nid, phone: phone || '', joined: today(), status: 'Active',
+    welfare: [], loans: [], shares: [], dividends: [], projects: [],
+    perf: { grade: '', attendance: '', repayment: 'No loans yet', remarks: '' } };
+}
+function fixData(d) {
+  d = d || emptyData();
+  d.members = d.members || []; d.activities = d.activities || []; d.records = d.records || [];
+  d.members.forEach(function (m) {
+    ['welfare', 'loans', 'shares', 'dividends', 'projects'].forEach(function (k) { m[k] = m[k] || []; });
+    m.perf = m.perf || { grade: '', attendance: '', repayment: 'No loans yet', remarks: '' };
+  });
+  return d;
+}
+function loanDue(l) { return num(l.principal) * (1 + num(l.rate) / 100); }
+function loanPaid(l) { return sum(l.repayments, function (r) { return num(r.amount); }); }
+function loanBal(l) { return Math.max(0, loanDue(l) - loanPaid(l)); }
+function loanState(l) {
+  if (loanBal(l) <= 0.005) return ['Cleared', 'good'];
+  if (l.due && l.due < today()) return ['Overdue', 'bad'];
+  return ['Active', 'warn'];
+}
+function mShares(m) { return sum(m.shares, function (x) { return num(x.amount); }); }
+function mDiv(m) { return sum(m.dividends, function (x) { return num(x.amount); }); }
+function mWelfareIn(m) { return sum(m.welfare.filter(function (x) { return x.kind === 'Contribution'; }), function (x) { return num(x.amount); }); }
+function mWelfareOut(m) { return sum(m.welfare.filter(function (x) { return x.kind !== 'Contribution'; }), function (x) { return num(x.amount); }); }
+function mLoanBal(m) { return sum(m.loans, loanBal); }
+function groupStats(d) {
+  var inc = sum(d.records.filter(function (r) { return r.type === 'Income'; }), function (r) { return num(r.amount); });
+  var exp = sum(d.records.filter(function (r) { return r.type !== 'Income'; }), function (r) { return num(r.amount); });
+  return { count: d.members.length, shares: sum(d.members, mShares), loans: sum(d.members, mLoanBal), div: sum(d.members, mDiv), cash: inc - exp, inc: inc, exp: exp };
+}
+function memberPack(d, m) {
+  var g = groupStats(d);
+  return { name: m.name, nid: m.nid, phone: m.phone, joined: m.joined, status: m.status,
+    welfare: m.welfare, loans: m.loans, shares: m.shares, dividends: m.dividends, projects: m.projects, perf: m.perf,
+    group: { members: g.count, shares: g.shares, loans: g.loans, cash: g.cash },
+    activities: d.activities.slice().sort(byDate).slice(0, 60), groupName: d.group, updated: d.updated };
+}
+function exampleMembers() {
+  var a = newMember('Example Member One', '11111111', '0700 000 001');
+  a.example = true; a.joined = daysAgo(400);
+  a.shares = [{ id: uid(), date: daysAgo(120), amount: 5000, note: 'Monthly shares' }, { id: uid(), date: daysAgo(60), amount: 5000, note: 'Monthly shares' }];
+  a.dividends = [{ id: uid(), date: daysAgo(10), amount: 900, note: 'Year-end dividend' }];
+  a.welfare = [{ id: uid(), date: daysAgo(90), kind: 'Contribution', amount: 500, note: 'Monthly welfare' }, { id: uid(), date: daysAgo(30), kind: 'Contribution', amount: 500, note: 'Monthly welfare' }];
+  a.loans = [{ id: uid(), date: daysAgo(80), purpose: 'School fees', principal: 20000, rate: 10, due: daysAgo(-20), repayments: [{ id: uid(), date: daysAgo(40), amount: 8000 }] }];
+  a.projects = [{ id: uid(), name: 'Poultry project', status: 'Ongoing', contribution: 10000, returns: 2500, note: '200 layers' }];
+  a.perf = { grade: 'Good', attendance: '92', repayment: 'Mostly on time', remarks: 'Attends meetings regularly.' };
+  var b = newMember('Example Member Two', '22222222', '0700 000 002');
+  b.example = true; b.joined = daysAgo(200);
+  b.shares = [{ id: uid(), date: daysAgo(70), amount: 3000, note: 'Monthly shares' }];
+  b.welfare = [{ id: uid(), date: daysAgo(70), kind: 'Contribution', amount: 500, note: 'Monthly welfare' }, { id: uid(), date: daysAgo(20), kind: 'Benefit received', amount: 3000, note: 'Hospital bill support' }];
+  b.perf = { grade: 'Fair', attendance: '70', repayment: 'No loans yet', remarks: '' };
+  return [a, b];
+}
+
+/* ---------- state ---------- */
+var S = {
+  vault: null, booting: true, role: null, me: null, D: null,
+  loginTab: 'member', tab: 'overview', view: 'dash', sel: null, sub: 'details',
+  dirty: false, busy: false, report: null, mode: 'claude', uploadPending: false, key: null, salt: null, restore: null
+};
+var capP = null;
+var keyCache = new Map();
+
+function readVault() { try { return JSON.parse(document.getElementById('vault').textContent); } catch (e) { return null; } }
+
+async function memberBlob(gs, d, m) {
+  var secret = secretOf(m.name, m.nid);
+  var c = keyCache.get(m.uid);
+  if (!c || c.secret !== secret) {
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    c = { secret: secret, salt: salt, key: await deriveKey(secret, salt, ITER) };
+    keyCache.set(m.uid, c);
+  }
+  var sealed = await seal(c.key, memberPack(d, m));
+  return { h: await hintOf(gs, m.name), salt: toB64(c.salt), iv: sealed.iv, ct: sealed.ct };
+}
+async function buildVault(d) {
+  var gs = S.vault.gs;
+  var adm = await seal(S.key, d);
+  var members = await Promise.all(d.members.map(function (m) { return memberBlob(gs, d, m); }));
+  return { v: 1, iter: ITER, gs: gs, ts: 0, admin: { salt: toB64(S.salt), iv: adm.iv, ct: adm.ct }, members: members };
+}
+function buildDoc(vault) {
+  var css = $('#app-style').textContent, code = $('#app-code').textContent;
+  var json = JSON.stringify(vault).replace(/</g, '\\u003c');
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>' + RESET + '</style></head><body>' +
+    '<title>' + TITLE + '</title><meta name="claude:viewport-fit-sides" content="cover"><meta name="claude:search" content="' + SEARCH + '">' +
+    '<link rel="stylesheet" href="' + FONTS + '"><style id="app-style">' + css + '</style><div id="root"></div>' +
+    '<script type="application/json" id="vault">' + json + '<\/script><script id="app-code">' + code + '<\/script></body></html>';
+}
+
+/* ---------- sessions ---------- */
+async function startAdmin(d, key, salt) {
+  S.role = 'admin'; S.D = fixData(d); S.key = key; S.salt = salt; S.dirty = false; S.view = 'dash'; S.sel = null;
+  try {
+    var raw = await crypto.subtle.exportKey('raw', key);
+    sessionStorage.setItem('hope.k', JSON.stringify({ k: toB64(raw), s: toB64(salt) }));
+  } catch (e) {}
+  var api = await capP;
+  S.mode = api ? 'claude' : 'download';
+  S.restore = null;
+  try {
+    var p = JSON.parse(sessionStorage.getItem('hope.pending') || 'null');
+    if (p) { if (p.ts === S.vault.ts) sessionStorage.removeItem('hope.pending'); else S.restore = p; }
+  } catch (e) {}
+}
+async function adminLogin(user, pw) {
+  if (String(user).trim().toUpperCase() !== 'ADMIN') throw new Error('bad');
+  var salt = fromB64(S.vault.admin.salt);
+  var key = await deriveKey('admin|' + pw, salt, S.vault.iter);
+  var d = await open(key, S.vault.admin);
+  await startAdmin(d, key, salt);
+}
+async function memberLogin(name, id) {
+  var gs = S.vault.gs, hint = await hintOf(gs, name), secret = secretOf(name, id);
+  var list = S.vault.members.filter(function (b) { return b.h === hint; });
+  for (var i = 0; i < list.length; i++) {
+    try {
+      var key = await deriveKey(secret, fromB64(list[i].salt), S.vault.iter);
+      S.me = await open(key, list[i]); S.role = 'member'; S.tab = 'overview';
+      return;
+    } catch (e) {}
+  }
+  throw new Error('bad');
+}
+function logout() {
+  try { sessionStorage.removeItem('hope.k'); } catch (e) {}
+  S.role = null; S.me = null; S.D = null; S.key = null; S.dirty = false; S.sel = null; S.restore = null; S.report = null;
+  render();
+}
+
+/* ---------- saving ---------- */
+function mutate(fn) { fn(); S.dirty = true; render(); }
+
+async function saveFile(name, data, mime) {
+  try {
+    var dl = (window.claude && window.claude.use) ? await window.claude.use('downloads') : null;
+    if (dl) { await dl.save({ filename: name, data: data }); return 'saved'; }
+  } catch (e) { if (e && e.code === 'declined') return 'declined'; }
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: mime || 'text/plain' }));
+  a.download = name; document.body.append(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  return 'saved';
+}
+
+async function save() {
+  if (S.busy) return;
+  S.busy = true; render();
+  var ts = Date.now(), vault, html;
+  try {
+    S.D.updated = ts;
+    try { sessionStorage.setItem('hope.pending', JSON.stringify({ ts: ts, data: S.D })); } catch (e) {}
+    vault = await buildVault(S.D);
+    vault.ts = ts;
+    try {
+      var raw = await crypto.subtle.exportKey('raw', S.key);
+      sessionStorage.setItem('hope.k', JSON.stringify({ k: toB64(raw), s: toB64(S.salt) }));
+    } catch (e) {}
+    html = buildDoc(vault);
+  } catch (e) {
+    S.busy = false; toast('Could not prepare the records. Try again.'); render(); return;
+  }
+  var api = S.mode === 'claude' ? await capP : null;
+  if (api) {
+    try {
+      await api.publish(html);
+      toast('Saved. Reloading\u2026');
+      setTimeout(function () { if (S.busy) { S.busy = false; S.dirty = false; S.vault = vault; render(); } }, 6000);
+      return;
+    } catch (e) {
+      var c = e && e.code;
+      if (c === 'conflict') { S.busy = false; toast('Someone saved first. Reloading\u2026'); render(); return; }
+      if (['not_writer', 'not_granted', 'not_declared', 'capability_disabled', 'consent_required', 'capability_removed'].indexOf(c) >= 0) {
+        S.mode = 'download'; toast('Saving to Claude is not available here. Downloading the page instead.');
+      } else {
+        S.busy = false;
+        toast(c === 'rate_limited' ? 'Saving too often. Wait a minute and try again.' : c === 'too_large' ? 'The records are too large to save.' : 'Could not save. Try again.');
+        render(); return;
+      }
+    }
+  }
+  var r = await saveFile('index.html', html, 'text/html');
+  S.busy = false;
+  if (r === 'declined') { render(); return; }
+  S.vault = vault; S.dirty = false; S.uploadPending = true;
+  try { sessionStorage.removeItem('hope.pending'); } catch (e) {}
+  toast('Page downloaded'); render();
+}
+async function discard() {
+  S.D = fixData(await open(S.key, S.vault.admin)); S.dirty = false; S.sel = null;
+  try { sessionStorage.removeItem('hope.pending'); } catch (e) {}
+  render();
+}
+async function backup() {
+  var r = await saveFile('misimo-hope-backup-' + today() + '.json', JSON.stringify(S.D, null, 2), 'application/json');
+  if (r === 'saved') toast('Backup downloaded');
+}
+
+/* ---------- shared view parts ---------- */
+function brandMark() {
+  var t = document.createElement('template');
+  t.innerHTML = '<svg width="38" height="38" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="var(--primary)"/><path d="M18 28V16" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M18 18c0-4 2.5-6.5 7-6.5 0 4-2.5 6.5-7 6.5Z" fill="var(--accent)"/><path d="M18 21.5c0-3.3-2-5.5-6-5.5 0 3.3 2 5.5 6 5.5Z" fill="var(--primary-ink)"/></svg>';
+  return t.content.firstChild;
+}
+function header(right) {
+  return h('header', { class: 'top' },
+    h('div', { class: 'brand' }, brandMark(), h('div', null, h('b', { text: 'Misimo Hope' }), h('span', { text: 'Self-Help Group' }))),
+    right || null);
+}
+function tile(label, value, hl) { return h('div', { class: 'tile' + (hl ? ' hl' : '') }, h('div', { class: 'l', text: label }), h('div', { class: 'v', text: value })); }
+function tabs(list, cur, onpick) {
+  return h('div', { class: 'tabs', role: 'tablist' }, list.map(function (t) {
+    return h('button', { class: 'tab', role: 'tab', type: 'button', 'aria-selected': String(cur === t[0]), onclick: function () { onpick(t[0]); }, text: t[1] });
+  }));
+}
+function feed(items, empty) {
+  if (!items.length) return h('div', { class: 'empty', text: empty });
+  return h('div', { class: 'feed' }, items.map(function (a) {
+    return h('article', null,
+      h('div', { class: 'when' }, fdate(a.date), ' \u00b7 ', a.kind || 'Update'),
+      h('b', { text: a.title }),
+      a.details ? h('p', { class: 'muted', text: a.details }) : null,
+      num(a.amount) ? h('p', { class: 'num', text: kes(num(a.amount)) }) : null);
+  }));
+}
+function gradePill(g) {
+  if (!g) return pill('Not rated yet');
+  return pill(g, g === 'Excellent' || g === 'Good' ? 'good' : g === 'Fair' ? 'warn' : 'bad');
+}
+
+/* ---------- member portal ---------- */
+function memberView() {
+  if (S.report) return reportView();
+  var m = S.me;
+  var tl = [['overview', 'Overview'], ['shares', 'Shares & dividends'], ['loans', 'Loans'], ['welfare', 'Welfare'], ['projects', 'Projects'], ['perf', 'Performance'], ['news', 'Group activity']];
+  var who = h('div', { class: 'who' }, h('span', { class: 'name', text: m.name }), h('button', { class: 'btn sm', onclick: function () { openReport({ type: 'stmt' }); }, text: 'Print statement' }), h('button', { class: 'btn sm', onclick: logout, text: 'Log out' }));
+  var body;
+  if (S.tab === 'overview') body = mOverview(m);
+  else if (S.tab === 'shares') body = mShares_(m);
+  else if (S.tab === 'loans') body = loansPanel(m, null);
+  else if (S.tab === 'welfare') body = welfarePanel(m, null);
+  else if (S.tab === 'projects') body = projectsPanel(m, null);
+  else if (S.tab === 'perf') body = perfPanel(m);
+  else body = h('div', { class: 'panel' }, h('h3', { text: 'Daily group activity' }), feed(m.activities, 'No group activity has been posted yet.'));
+  return h('div', { class: 'shell' }, header(who),
+    h('h2', { text: 'Hello, ' + first(m.name) }),
+    h('p', { class: 'muted small', style: 'margin:2px 0 14px', text: 'Records last updated ' + fdate(new Date(m.updated || Date.now()).toISOString().slice(0, 10)) + '.' }),
+    h('div', { class: 'tiles' },
+      tile('My shares', kes(mShares(m)), true), tile('Dividends earned', kes(mDiv(m))),
+      tile('Loan balance', kes(mLoanBal(m))), tile('Welfare contributed', kes(mWelfareIn(m)))),
+    tabs(tl, S.tab, function (k) { S.tab = k; render(); }), body);
+}
+function mOverview(m) {
+  var g = m.group;
+  return h('div', { class: 'cols two' },
+    h('div', null,
+      h('div', { class: 'panel' }, h('h3', { text: 'My profile' }),
+        h('dl', { class: 'kv' },
+          h('dt', { text: 'Member since' }), h('dd', { text: fdate(m.joined) || '-' }),
+          h('dt', { text: 'Status' }), h('dd', { text: m.status || 'Active' }),
+          h('dt', { text: 'Phone' }), h('dd', { text: m.phone || '-' }),
+          h('dt', { text: 'Overall rating' }), h('dd', null, gradePill(m.perf.grade)),
+          h('dt', { text: 'Meeting attendance' }), h('dd', { text: m.perf.attendance ? m.perf.attendance + '%' : '-' }))),
+      h('div', { class: 'panel' }, h('h3', { text: (m.groupName || 'The group') + ' at a glance' }),
+        h('dl', { class: 'kv' },
+          h('dt', { text: 'Members' }), h('dd', { text: String(g.members) }),
+          h('dt', { text: 'Group shares' }), h('dd', { class: 'num', text: kes(g.shares) }),
+          h('dt', { text: 'Loans out' }), h('dd', { class: 'num', text: kes(g.loans) }),
+          h('dt', { text: 'Cash in hand' }), h('dd', { class: 'num', text: kes(g.cash) })))),
+    h('div', { class: 'panel' }, h('h3', { text: 'Latest group activity' }), feed(m.activities.slice(0, 5), 'No group activity has been posted yet.')));
+}
+function mShares_(m) {
+  return h('div', { class: 'cols two' },
+    h('div', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h3', { text: 'Share contributions' }), pill(kes(mShares(m)))),
+      table([{ h: 'Date', f: function (r) { return fdate(r.date); } }, { h: 'Note', f: function (r) { return r.note || ''; } }, { h: 'Amount', cls: 'right', f: function (r) { return kes(num(r.amount)); } }],
+        m.shares.slice().sort(byDate), 'No share contributions recorded yet.')),
+    h('div', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h3', { text: 'Dividends' }), pill(kes(mDiv(m)), 'good')),
+      table([{ h: 'Date', f: function (r) { return fdate(r.date); } }, { h: 'Note', f: function (r) { return r.note || ''; } }, { h: 'Amount', cls: 'right', f: function (r) { return kes(num(r.amount)); } }],
+        m.dividends.slice().sort(byDate), 'No dividends paid yet.')));
+}
+
+/* panels shared by member and admin; "edit" is the admin member object, null for members */
+function loansPanel(m, edit) {
+  var loans = m.loans.slice().sort(byDate);
+  var cards = loans.map(function (l) {
+    var st = loanState(l), due = loanDue(l), paid = loanPaid(l), pct = due ? Math.min(100, Math.round(paid / due * 100)) : 0;
+    var reps = (l.repayments || []).slice().sort(byDate);
+    return h('div', { class: 'loan' },
+      h('div', { class: 'loan-top' }, h('b', { text: (l.purpose || 'Loan') + ' \u00b7 ' + fdate(l.date) }), h('div', { class: 'row' }, pill(st[0], st[1]), edit ? delBtn(function () { mutate(function () { edit.loans = edit.loans.filter(function (x) { return x.id !== l.id; }); }); }) : null)),
+      h('div', { class: 'bar', role: 'img', 'aria-label': pct + '% repaid' }, h('i', { style: 'width:' + pct + '%' })),
+      h('dl', { class: 'kv num' },
+        h('dt', { text: 'Borrowed' }), h('dd', { text: kes(num(l.principal)) }),
+        h('dt', { text: 'Interest' }), h('dd', { text: num(l.rate) + '% (' + kes(due - num(l.principal)) + ')' }),
+        h('dt', { text: 'Total to repay' }), h('dd', { text: kes(due) }),
+        h('dt', { text: 'Repaid so far' }), h('dd', { text: kes(paid) }),
+        h('dt', { text: 'Balance' }), h('dd', { text: kes(loanBal(l)) }),
+        h('dt', { text: 'Due date' }), h('dd', { text: fdate(l.due) || '-' })),
+      reps.length ? table([{ h: 'Repayment date', f: function (r) { return fdate(r.date); } }, { h: 'Amount', cls: 'right', f: function (r) { return kes(num(r.amount)); } }].concat(edit ? [{ h: '', cls: 'right', f: function (r) { return delBtn(function () { mutate(function () { l.repayments = l.repayments.filter(function (x) { return x.id !== r.id; }); }); }); } }] : []), reps, '') : null,
+      edit ? h('form', { class: 'form', onsubmit: function (e) {
+        e.preventDefault(); var f = formData(e);
+        mutate(function () { l.repayments = l.repayments || []; l.repayments.push({ id: uid(), date: f.date || today(), amount: num(f.amount), created: Date.now() }); });
+      } }, F('Repayment date', D('date')), F('Amount (KSh)', M('amount')), h('button', { class: 'btn', type: 'submit', text: 'Add repayment' })) : null);
+  });
+  return h('div', null,
+    edit ? h('div', { class: 'panel' }, h('h3', { text: 'Give a new loan' }),
+      h('form', { class: 'form', onsubmit: function (e) {
+        e.preventDefault(); var f = formData(e);
+        mutate(function () { edit.loans.push({ id: uid(), date: f.date || today(), purpose: f.purpose, principal: num(f.principal), rate: num(f.rate), due: f.due, repayments: [], created: Date.now() }); });
+      } }, F('Date given', D('date')), F('Purpose', I('text', 'purpose', { placeholder: 'e.g. School fees' })), F('Amount (KSh)', M('principal')),
+        F('Interest (% of amount)', M('rate', { value: '10' })), F('Due date', I('date', 'due', { required: true })), h('button', { class: 'btn primary', type: 'submit', text: 'Add loan' }))) : null,
+    h('div', { class: 'panel' }, h('h3', { text: 'Loans' }), cards.length ? cards : h('div', { class: 'empty', text: 'No loans on record.' })));
+}
+function welfarePanel(m, edit) {
+  var rows = m.welfare.slice().sort(byDate);
+  var cols = [{ h: 'Date', f: function (r) { return fdate(r.date); } }, { h: 'Type', f: function (r) { return pill(r.kind, r.kind === 'Contribution' ? '' : 'good'); } },
+    { h: 'Note', f: function (r) { return r.note || ''; } }, { h: 'Amount', cls: 'right', f: function (r) { return kes(num(r.amount)); } }];
+  if (edit) cols.push({ h: '', cls: 'right', f: function (r) { return delBtn(function () { mutate(function () { edit.welfare = edit.welfare.filter(function (x) { return x.id !== r.id; }); }); }); } });
+  return h('div', null,
+    edit ? h('div', { class: 'panel' }, h('h3', { text: 'Add welfare entry' }),
+      h('form', { class: 'form', onsubmit: function (e) {
+        e.preventDefault(); var f = formData(e);
+        mutate(function () { edit.welfare.push({ id: uid(), date: f.date || today(), kind: f.kind, amount: num(f.amount), note: f.note, created: Date.now() }); });
+      } }, F('Date', D('date')), F('Type', Sel('kind', ['Contribution', 'Benefit received'])), F('Amount (KSh)', M('amount')), F('Note', I('text', 'note')), h('button', { class: 'btn primary', type: 'submit', text: 'Add' }))) : null,
+    h('div', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h3', { text: 'Welfare fund' }), h('div', { class: 'row' }, pill('Paid in ' + kes(mWelfareIn(m))), pill('Received ' + kes(mWelfareOut(m)), 'good'))),
+      table(cols, rows, 'No welfare entries yet.')));
+}
+function projectsPanel(m, edit) {
+  var cols = [{ h: 'Project', f: function (r) { return r.name; } }];
+  if (edit) {
+    cols.push({ h: 'Status', f: function (r) { var s = Sel('s', PSTATUS, r.status); s.addEventListener('change', function () { mutate(function () { r.status = s.value; }); }); return s; } });
+    cols.push({ h: 'Contributed (KSh)', f: function (r) { var i = M('c', { value: String(num(r.contribution)), required: false }); i.addEventListener('change', function () { mutate(function () { r.contribution = num(i.value); }); }); return i; } });
+    cols.push({ h: 'Returns (KSh)', f: function (r) { var i = M('r', { value: String(num(r.returns)), required: false }); i.addEventListener('change', function () { mutate(function () { r.returns = num(i.value); }); }); return i; } });
+    cols.push({ h: 'Note', f: function (r) { return r.note || ''; } });
+    cols.push({ h: '', cls: 'right', f: function (r) { return delBtn(function () { mutate(function () { edit.projects = edit.projects.filter(function (x) { return x.id !== r.id; }); }); }); } });
+  } else {
+    cols.push({ h: 'Status', f: function (r) { return pill(r.status, r.status === 'Completed' ? 'good' : r.status === 'On hold' ? 'warn' : ''); } });
+    cols.push({ h: 'My contribution', cls: 'right', f: function (r) { return kes(num(r.contribution)); } });
+    cols.push({ h: 'Returns', cls: 'right', f: function (r) { return kes(num(r.returns)); } });
+    cols.push({ h: 'Note', f: function (r) { return r.note || ''; } });
+  }
+  return h('div', null,
+    edit ? h('div', { class: 'panel' }, h('h3', { text: 'Add project' }),
+      h('form', { class: 'form', onsubmit: function (e) {
+        e.preventDefault(); var f = formData(e);
+        mutate(function () { edit.projects.push({ id: uid(), name: f.name, status: f.status, contribution: num(f.contribution), returns: num(f.returns), note: f.note }); });
+      } }, F('Project name', I('text', 'name', { required: true })), F('Status', Sel('status', PSTATUS, 'Ongoing')), F('Contributed (KSh)', M('contribution', { value: '0' })), F('Returns so far (KSh)', M('returns', { value: '0' })), F('Note', I('text', 'note')), h('button', { class: 'btn primary', type: 'submit', text: 'Add project' }))) : null,
+    h('div', { class: 'panel' }, h('h3', { text: 'Group projects' }), table(cols, m.projects, 'No projects recorded yet.')));
+}
+function perfPanel(m) {
+  var p = m.perf, cleared = m.loans.filter(function (l) { return loanBal(l) <= 0.005; }).length;
+  return h('div', { class: 'cols two' },
+    h('div', { class: 'panel' }, h('h3', { text: 'Overall performance' }),
+      h('dl', { class: 'kv' },
+        h('dt', { text: 'Rating' }), h('dd', null, gradePill(p.grade)),
+        h('dt', { text: 'Meeting attendance' }), h('dd', { text: p.attendance ? p.attendance + '%' : '-' }),
+        h('dt', { text: 'Loan repayment' }), h('dd', { text: p.repayment || '-' }),
+        h('dt', { text: 'Admin remarks' }), h('dd', { text: p.remarks || '-' }))),
+    h('div', { class: 'panel' }, h('h3', { text: 'In numbers' }),
+      h('dl', { class: 'kv num' },
+        h('dt', { text: 'Total savings (shares)' }), h('dd', { text: kes(mShares(m)) }),
+        h('dt', { text: 'Dividends earned' }), h('dd', { text: kes(mDiv(m)) }),
+        h('dt', { text: 'Loans taken' }), h('dd', { text: String(m.loans.length) }),
+        h('dt', { text: 'Loans fully repaid' }), h('dd', { text: String(cleared) }),
+        h('dt', { text: 'Projects joined' }), h('dd', { text: String(m.projects.length) }))));
+}
+
+/* ---------- admin portal ---------- */
+function curMember() { return S.D.members.find(function (x) { return x.uid === S.sel; }); }
+
+function adminView() {
+  if (S.report) return reportView();
+  var nav = [['dash', 'Dashboard'], ['members', 'Members'], ['activities', 'Daily activities'], ['records', 'Financial records'], ['reports', 'Reports'], ['settings', 'Settings']];
+  var who = h('div', { class: 'who' }, h('span', { class: 'name', text: 'Admin' }),
+    h('button', { class: 'btn sm', onclick: logout, text: S.dirty ? 'Discard and log out' : 'Log out' }));
+  var body = S.view === 'dash' ? aDash() : S.view === 'members' ? (S.sel && curMember() ? aMember(curMember()) : aMembers()) :
+    S.view === 'activities' ? aActivities() : S.view === 'records' ? aRecords() : S.view === 'reports' ? aReports() : aSettings();
+  var notes = [];
+  if (S.uploadPending) notes.push(h('div', { class: 'note', style: 'margin-bottom:12px', text: 'The updated page was downloaded as index.html. Members will see these changes only after you upload that file to your website and replace the old one.' }));
+  if (S.restore) notes.push(h('div', { class: 'note', style: 'margin-bottom:12px' },
+    h('p', { text: 'Changes from before the last reload were not saved.' }),
+    h('div', { class: 'row', style: 'margin-top:8px' },
+      h('button', { class: 'btn sm', onclick: function () { S.D = fixData(S.restore.data); S.restore = null; S.dirty = true; render(); }, text: 'Restore them' }),
+      h('button', { class: 'btn sm', onclick: function () { S.restore = null; try { sessionStorage.removeItem('hope.pending'); } catch (e) {} render(); }, text: 'Discard' }))));
+  var saveBar = (S.dirty || S.busy) ? h('div', { class: 'savebar' },
+    h('span', { text: S.busy ? 'Encrypting the records\u2026' : 'You have unsaved changes.' }),
+    h('button', { class: 'btn primary', disabled: S.busy, onclick: save, text: S.mode === 'download' ? 'Save and download page' : 'Save and publish' }),
+    h('button', { class: 'btn', disabled: S.busy, onclick: discard, text: 'Discard' })) : null;
+  return h('div', { class: 'shell' }, header(who), notes,
+    tabs(nav, S.view, function (k) { S.view = k; S.sel = null; render(); }), body, saveBar);
+}
+
+function aDash() {
+  var g = groupStats(S.D);
+  var overdue = [];
+  S.D.members.forEach(function (m) { m.loans.forEach(function (l) { if (loanState(l)[0] === 'Overdue') overdue.push({ m: m, l: l }); }); });
+  var tiles = h('div', { class: 'tiles' }, tile('Members', String(g.count)), tile('Group shares', kes(g.shares)), tile('Loans outstanding', kes(g.loans)), tile('Cash balance', kes(g.cash), true), tile('Dividends paid', kes(g.div)));
+  if (!g.count) {
+    return h('div', null, tiles, h('div', { class: 'panel' }, h('h3', { text: 'Start here' }),
+      h('div', { class: 'empty' },
+        h('p', { text: 'No members yet. Add each member with their full name and ID number, then fill in their profile. Members sign in with those two details.' }),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn primary', onclick: function () { S.view = 'members'; render(); }, text: 'Add members' }),
+          h('button', { class: 'btn', onclick: function () { mutate(function () { exampleMembers().forEach(function (m) { S.D.members.push(m); }); }); }, text: 'Load 2 example members' })))));
+  }
+  return h('div', null, tiles,
+    h('div', { class: 'cols two' },
+      h('div', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h3', { text: 'Recent activity' }), h('button', { class: 'btn sm', onclick: function () { S.view = 'activities'; render(); }, text: 'Post activity' })),
+        feed(S.D.activities.slice().sort(byDate).slice(0, 5), 'Nothing posted yet.')),
+      h('div', { class: 'panel' }, h('h3', { text: 'Overdue loans' }),
+        overdue.length ? table([{ h: 'Member', f: function (r) { return r.m.name; } }, { h: 'Due', f: function (r) { return fdate(r.l.due); } }, { h: 'Balance', cls: 'right', f: function (r) { return kes(loanBal(r.l)); } }], overdue, '', function (r) { S.view = 'members'; S.sel = r.m.uid; S.sub = 'loans'; render(); })
+          : h('div', { class: 'empty', text: 'No overdue loans.' }))));
+}
+
+function aMembers() {
+  var rows = S.D.members.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+  var err = h('div', { class: 'err', hidden: true });
+  return h('div', null,
+    h('div', { class: 'panel' }, h('h3', { text: 'Add a member' }),
+      h('form', { class: 'form', onsubmit: function (e) {
+        e.preventDefault(); var f = formData(e);
+        var name = f.name.trim(), nid = f.nid.trim();
+        if (S.D.members.some(function (m) { return secretOf(m.name, m.nid) === secretOf(name, nid); })) { err.textContent = 'A member with this name and ID already exists.'; err.hidden = false; return; }
+        mutate(function () { var m = newMember(name, nid, f.phone); S.D.members.push(m); S.sel = m.uid; S.sub = 'details'; });
+      } }, F('Full name', I('text', 'name', { required: true })), F('ID number', I('text', 'nid', { required: true })), F('Phone (optional)', I('tel', 'phone', { required: false })),
+        h('button', { class: 'btn primary', type: 'submit', text: 'Add member' }), h('div', { class: 'wide' }, err))),
+    h('div', { class: 'panel' }, h('h3', { text: 'All members' }),
+      table([{ h: 'Name', f: function (m) { return m.name + (m.example ? ' (example)' : ''); } }, { h: 'ID', f: function (m) { return m.nid; } },
+        { h: 'Shares', cls: 'right', f: function (m) { return kes(mShares(m)); } }, { h: 'Loan balance', cls: 'right', f: function (m) { return kes(mLoanBal(m)); } },
+        { h: 'Rating', f: function (m) { return gradePill(m.perf.grade); } }], rows, 'No members yet. Add the first one above.',
+        function (m) { S.sel = m.uid; S.sub = 'details'; render(); })));
+}
+
+function aMember(m) {
+  var subs = [['details', 'Details'], ['welfare', 'Welfare'], ['loans', 'Loans'], ['shares', 'Shares & dividends'], ['projects', 'Projects'], ['perf', 'Performance']];
+  var body;
+  if (S.sub === 'details') body = aDetails(m);
+  else if (S.sub === 'welfare') body = welfarePanel(m, m);
+  else if (S.sub === 'loans') body = loansPanel(m, m);
+  else if (S.sub === 'shares') body = aShares(m);
+  else if (S.sub === 'projects') body = projectsPanel(m, m);
+  else body = aPerf(m);
+  return h('div', null,
+    h('div', { class: 'row', style: 'margin-bottom:12px' }, h('button', { class: 'btn sm', onclick: function () { S.sel = null; render(); }, text: '\u2190 All members' }), h('h2', { text: m.name }), h('button', { class: 'btn sm', onclick: function () { openReport({ type: 'stmt', uid: m.uid }); }, text: 'Print statement' })),
+    h('div', { class: 'tiles' }, tile('Shares', kes(mShares(m))), tile('Dividends', kes(mDiv(m))), tile('Loan balance', kes(mLoanBal(m))), tile('Welfare paid in', kes(mWelfareIn(m)))),
+    tabs(subs, S.sub, function (k) { S.sub = k; render(); }), body);
+}
+function aDetails(m) {
+  return h('div', { class: 'panel' }, h('h3', { text: 'Member details' }),
+    h('p', { class: 'muted small', style: 'margin-bottom:12px', text: 'The name and ID number below are what this member signs in with.' }),
+    h('form', { class: 'form', onsubmit: function (e) {
+      e.preventDefault(); var f = formData(e);
+      mutate(function () { m.name = f.name.trim(); m.nid = f.nid.trim(); m.phone = f.phone; m.joined = f.joined; m.status = f.status; });
+    } }, F('Full name', I('text', 'name', { required: true, value: m.name })), F('ID number', I('text', 'nid', { required: true, value: m.nid })),
+      F('Phone', I('tel', 'phone', { required: false, value: m.phone })), F('Member since', I('date', 'joined', { value: m.joined })), F('Status', Sel('status', ['Active', 'Inactive', 'Exited'], m.status)),
+      h('button', { class: 'btn primary', type: 'submit', text: 'Update details' })),
+    h('div', { class: 'row', style: 'margin-top:18px' }, h('span', { class: 'muted small', text: 'Remove this member and all their records:' }),
+      delBtn(function () { mutate(function () { S.D.members = S.D.members.filter(function (x) { return x.uid !== m.uid; }); S.sel = null; }); })));
+}
+function aShares(m) {
+  function colsFor(arr, key) {
+    return [{ h: 'Date', f: function (r) { return fdate(r.date); } }, { h: 'Note', f: function (r) { return r.note || ''; } }, { h: 'Amount', cls: 'right', f: function (r) { return kes(num(r.amount)); } },
+      { h: '', cls: 'right', f: function (r) { return delBtn(function () { mutate(function () { m[key] = m[key].filter(function (x) { return x.id !== r.id; }); }); }); } }];
+  }
+  function addForm(key, title, ph) {
+    return h('div', { class: 'panel' }, h('h3', { text: title }),
+      h('form', { class: 'form', onsubmit: function (e) {
+        e.preventDefault(); var f = formData(e);
+        mutate(function () { m[key].push({ id: uid(), date: f.date || today(), amount: num(f.amount), note: f.note, created: Date.now() }); });
+      } }, F('Date', D('date')), F('Amount (KSh)', M('amount')), F('Note', I('text', 'note', { placeholder: ph })), h('button', { class: 'btn primary', type: 'submit', text: 'Add' })),
+      h('div', { style: 'margin-top:12px' }, table(colsFor(m[key], key), m[key].slice().sort(byDate), 'Nothing recorded yet.')));
+  }
+  return h('div', { class: 'cols two' }, addForm('shares', 'Share contributions', 'e.g. Monthly shares'), addForm('dividends', 'Dividends', 'e.g. 2026 dividend'));
+}
+function aPerf(m) {
+  var p = m.perf;
+  return h('div', { class: 'panel' }, h('h3', { text: 'Overall performance' }),
+    h('form', { class: 'form', onsubmit: function (e) {
+      e.preventDefault(); var f = formData(e);
+      mutate(function () { m.perf = { grade: f.grade, attendance: f.attendance, repayment: f.repayment, remarks: f.remarks }; });
+    } }, F('Rating', Sel('grade', [''].concat(GRADES), p.grade)), F('Meeting attendance (%)', I('number', 'attendance', { min: '0', max: '100', value: p.attendance, required: false })),
+      F('Loan repayment record', Sel('repayment', REPAY, p.repayment)), F('Remarks the member will see', h('textarea', { name: 'remarks', id: nextId(), text: p.remarks || '' }), 'wide'),
+      h('button', { class: 'btn primary', type: 'submit', text: 'Update performance' })));
+}
+
+function aActivities() {
+  var rows = S.D.activities.slice().sort(byDate);
+  return h('div', null,
+    h('div', { class: 'panel' }, h('h3', { text: 'Post a daily activity' }),
+      h('p', { class: 'muted small', style: 'margin-bottom:12px', text: 'Members can read every activity posted here.' }),
+      h('form', { class: 'form', onsubmit: function (e) {
+        e.preventDefault(); var f = formData(e);
+        mutate(function () { S.D.activities.push({ id: uid(), date: f.date || today(), kind: f.kind, title: f.title, details: f.details, amount: f.amount ? num(f.amount) : 0, created: Date.now() }); });
+      } }, F('Date', D('date')), F('Type', Sel('kind', AKINDS)), F('Title', I('text', 'title', { required: true, placeholder: 'e.g. Monthly meeting held' }), 'wide'),
+        F('Details', h('textarea', { name: 'details', id: nextId() }), 'wide'), F('Amount involved (optional)', M('amount', { required: false })),
+        h('button', { class: 'btn primary', type: 'submit', text: 'Post activity' }))),
+    h('div', { class: 'panel' }, h('h3', { text: 'All activities' }),
+      table([{ h: 'Date', f: function (r) { return fdate(r.date); } }, { h: 'Type', f: function (r) { return pill(r.kind); } }, { h: 'Title', f: function (r) { return h('div', null, h('b', { text: r.title }), r.details ? h('div', { class: 'muted small', text: r.details }) : null); } },
+        { h: 'Amount', cls: 'right', f: function (r) { return num(r.amount) ? kes(num(r.amount)) : ''; } },
+        { h: '', cls: 'right', f: function (r) { return delBtn(function () { mutate(function () { S.D.activities = S.D.activities.filter(function (x) { return x.id !== r.id; }); }); }); } }], rows, 'No activities posted yet.')));
+}
+
+function aRecords() {
+  var g = groupStats(S.D);
+  var asc = S.D.records.slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || (a.created || 0) - (b.created || 0); });
+  var bal = 0;
+  var rows = asc.map(function (r) { bal += (r.type === 'Income' ? 1 : -1) * num(r.amount); return Object.assign({}, r, { _bal: bal }); }).reverse();
+  return h('div', null,
+    h('div', { class: 'tiles' }, tile('Money in', kes(g.inc)), tile('Money out', kes(g.exp)), tile('Cash balance', kes(g.cash), true)),
+    h('div', { class: 'panel' }, h('h3', { text: 'Add a financial record' }),
+      h('form', { class: 'form', onsubmit: function (e) {
+        e.preventDefault(); var f = formData(e);
+        mutate(function () { S.D.records.push({ id: uid(), date: f.date || today(), type: f.type, category: f.category, amount: num(f.amount), note: f.note, created: Date.now() }); });
+      } }, F('Date', D('date')), F('Type', Sel('type', ['Income', 'Expense'])),
+        F('Category', I('text', 'category', { required: true, list: 'cats', placeholder: 'Choose or type' })), h('datalist', { id: 'cats' }, CATS.map(function (c) { return h('option', { value: c }); })),
+        F('Amount (KSh)', M('amount')), F('Note', I('text', 'note')), h('button', { class: 'btn primary', type: 'submit', text: 'Add record' }))),
+    h('div', { class: 'panel' }, h('h3', { text: 'Cash book' }),
+      table([{ h: 'Date', f: function (r) { return fdate(r.date); } }, { h: 'Category', f: function (r) { return h('div', null, r.category, r.note ? h('div', { class: 'muted small', text: r.note }) : null); } },
+        { h: 'In', cls: 'right', f: function (r) { return r.type === 'Income' ? kes(num(r.amount)) : ''; } }, { h: 'Out', cls: 'right', f: function (r) { return r.type !== 'Income' ? kes(num(r.amount)) : ''; } },
+        { h: 'Balance', cls: 'right', f: function (r) { return kes(r._bal); } },
+        { h: '', cls: 'right', f: function (r) { return delBtn(function () { mutate(function () { S.D.records = S.D.records.filter(function (x) { return x.id !== r.id; }); }); }); } }], rows, 'No records yet. Add the first income or expense above.')));
+}
+
+function aSettings() {
+  var msg = h('div', { hidden: true });
+  var hasEx = S.D.members.some(function (m) { return m.example; });
+  function show(ok, t) { msg.className = ok ? 'ok' : 'err'; msg.textContent = t; msg.hidden = false; }
+  return h('div', { class: 'cols two' },
+    h('div', null,
+      h('div', { class: 'panel' }, h('h3', { text: 'Group name' }),
+        h('form', { class: 'form', onsubmit: function (e) { e.preventDefault(); var f = formData(e); mutate(function () { S.D.group = f.group.trim() || 'Misimo Hope SHG'; }); } },
+          F('Name shown to members', I('text', 'group', { value: S.D.group, required: true })), h('button', { class: 'btn', type: 'submit', text: 'Update' }))),
+      h('div', { class: 'panel' }, h('h3', { text: 'Backup' }),
+        h('p', { class: 'muted small', style: 'margin-bottom:10px', text: 'Download all records as a file. It is not encrypted and contains member ID numbers, so keep it private.' }),
+        h('button', { class: 'btn', onclick: backup, text: 'Download backup' })),
+      hasEx ? h('div', { class: 'panel' }, h('h3', { text: 'Example data' }),
+        h('button', { class: 'btn danger', onclick: function () { mutate(function () { S.D.members = S.D.members.filter(function (m) { return !m.example; }); S.sel = null; }); }, text: 'Remove example members' })) : null),
+    h('div', { class: 'panel' }, h('h3', { text: 'Change admin password' }),
+      h('p', { class: 'muted small', style: 'margin-bottom:12px', text: 'Choose something only the group officials know. Use at least 10 characters.' }),
+      h('form', { class: 'stack', onsubmit: async function (e) {
+        e.preventDefault(); var f = formData(e); msg.hidden = true;
+        try { await open(await deriveKey('admin|' + f.cur, fromB64(S.vault.admin.salt), S.vault.iter), S.vault.admin); } catch (x) { return show(false, 'The current password is not correct.'); }
+        if (f.nw.length < 10) return show(false, 'The new password must be at least 10 characters.');
+        if (f.nw !== f.nw2) return show(false, 'The two new passwords do not match.');
+        if (/^admin/i.test(f.nw)) return show(false, 'Do not start the password with "admin".');
+        var salt = crypto.getRandomValues(new Uint8Array(16));
+        var key = await deriveKey('admin|' + f.nw, salt, ITER);
+        S.key = key; S.salt = salt; S.dirty = true;
+        toast('Password changed. Press Save to apply it.'); render();
+      } }, F('Current password', I('password', 'cur', { required: true, autocomplete: 'current-password' })),
+        F('New password', I('password', 'nw', { required: true, autocomplete: 'new-password' })), F('Repeat new password', I('password', 'nw2', { required: true, autocomplete: 'new-password' })),
+        msg, h('button', { class: 'btn primary', type: 'submit', text: 'Change password' }))));
+}
+
+
+/* ---------- login ---------- */
+function loginView() {
+  var t = S.loginTab;
+  var seg = h('div', { class: 'seg', role: 'tablist' }, [['member', 'Member'], ['admin', 'Admin']].map(function (x) {
+    return h('button', { role: 'tab', type: 'button', 'aria-selected': String(t === x[0]), text: x[1], onclick: function () { S.loginTab = x[0]; render(); } });
+  }));
+  return h('div', { class: 'shell' }, header(null),
+    h('div', { class: 'login' },
+      h('section', { class: 'hero' },
+        h('div', { class: 'eyebrow', text: 'Member records portal' }),
+        h('h1', { text: 'Misimo Hope' }),
+        h('p', { text: 'Your shares, loans, welfare and group news, written down and open to you.' })),
+      signInCard(seg, t)));
+}
+function signInCard(seg, t) {
+  var errBox = h('div', { class: 'err', role: 'alert', hidden: true });
+  var btn = h('button', { class: 'btn primary', type: 'submit', text: 'Sign in' });
+  var form;
+  if (t === 'member') {
+    form = h('form', { class: 'stack', onsubmit: function (e) { go(e, function (f) { return memberLogin(f.a, f.b); }); } },
+      F('Your full name', I('text', 'a', { required: true, autocomplete: 'name' })),
+      F('ID number', I('password', 'b', { required: true, autocomplete: 'off' })),
+      errBox, btn);
+  } else {
+    form = h('form', { class: 'stack', onsubmit: function (e) { go(e, function (f) { return adminLogin(f.a, f.b); }); } },
+      F('Username', I('text', 'a', { required: true, autocomplete: 'username' })),
+      F('Password', I('password', 'b', { required: true, autocomplete: 'current-password' })),
+      errBox, btn);
+  }
+  function go(e, fn) {
+    e.preventDefault();
+    var f = formData(e);
+    errBox.hidden = true; btn.disabled = true; btn.textContent = 'Checking\u2026';
+    fn(f).then(function () { render(); }, function () {
+      btn.disabled = false; btn.textContent = 'Sign in';
+      errBox.textContent = t === 'member' ? 'We could not find a member with that name and ID. Check the spelling, or ask an admin to confirm your details.' : 'Username or password is incorrect.';
+      errBox.hidden = false;
+    });
+  }
+  var hasData = S.vault && S.vault.members && S.vault.members.length;
+  return h('section', { class: 'card' },
+    h('h2', { text: 'Sign in' }),
+    h('p', { class: 'muted small', text: t === 'member' ? 'Use your name and ID number as given to the group.' : 'For group officials who post records.' }),
+    seg, form,
+    (!hasData && t === 'member') ? h('p', { class: 'muted small', style: 'margin-top:12px', text: 'No member records have been published yet.' }) : null);
+}
+
+
+
+/* ---------- printable reports ---------- */
+function yStart() { return today().slice(0, 4) + '-01-01'; }
+function inRange(d, from, to) { return (!from || d >= from) && (!to || d <= to); }
+function openReport(r) { S.report = r; render(); window.scrollTo(0, 0); }
+function sec(title, node) { return h('section', { class: 'rsec' }, h('h3', { text: title }), node); }
+function rtable(heads, rows, foot, empty) {
+  if (!rows.length) return h('p', { class: 'muted', text: empty || 'Nothing to show.' });
+  function cell(c, i, tag) { return h(tag, { class: heads[i].cls || null }, c); }
+  return h('div', { class: 'scroll' }, h('table', { class: 'rt' },
+    h('thead', null, h('tr', null, heads.map(function (x) { return h('th', { class: x.cls || null, text: x.h }); }))),
+    h('tbody', null, rows.map(function (r) { return h('tr', null, r.map(function (c, i) { return cell(c, i, 'td'); })); })),
+    foot ? h('tfoot', null, h('tr', null, foot.map(function (c, i) { return cell(c, i, 'td'); }))) : null));
+}
+function rkv(pairs) {
+  return h('dl', { class: 'kv num' }, pairs.map(function (p) { return [h('dt', { text: p[0] }), h('dd', { text: p[1] })]; }));
+}
+function signLines() {
+  return h('div', { class: 'sign' }, ['Prepared by', 'Chairperson', 'Date'].map(function (t) { return h('div', null, h('i'), h('span', { text: t })); }));
+}
+function byCat(list) {
+  var map = {};
+  list.forEach(function (x) { map[x.category || 'Other'] = (map[x.category || 'Other'] || 0) + num(x.amount); });
+  return Object.keys(map).map(function (k) { return [k, map[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+}
+
+function reportView() {
+  var r = S.report, adm = S.role === 'admin';
+  var grp = adm ? S.D.group : (S.me.groupName || 'Misimo Hope SHG');
+  var rep;
+  if (r.type === 'fin') rep = repFin(r);
+  else if (r.type === 'members') rep = repMembers();
+  else if (r.type === 'loans') rep = repLoans();
+  else if (r.type === 'acts') rep = repActs(r);
+  else {
+    var m = adm ? S.D.members.find(function (x) { return x.uid === r.uid; }) : S.me;
+    if (!m) { S.report = null; return adm ? adminView() : memberView(); }
+    rep = repStmt(m);
+  }
+  return h('div', { class: 'shell' },
+    h('div', { class: 'noprint row', style: 'margin-bottom:14px' },
+      h('button', { class: 'btn', type: 'button', text: '\u2190 Back', onclick: function () { S.report = null; render(); } }),
+      h('button', { class: 'btn primary', type: 'button', text: 'Print or save as PDF', onclick: function () {
+        var old = document.title; document.title = rep.title + ' - ' + grp; window.print();
+        setTimeout(function () { document.title = old; }, 800);
+      } })),
+    h('article', { class: 'report' },
+      h('div', { class: 'rep-brand' }, brandMark(), h('div', null, h('b', { text: grp }), h('span', { class: 'muted small', text: 'Self-Help Group' }))),
+      h('h2', { text: rep.title }),
+      h('p', { class: 'muted', style: 'margin:2px 0 8px', text: rep.sub }),
+      rep.body, rep.sign ? signLines() : null,
+      h('p', { class: 'muted small', style: 'margin-top:18px', text: 'Generated on ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) })));
+}
+
+function repFin(r) {
+  var from = r.from, to = r.to, list = S.D.records.slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || (a.created || 0) - (b.created || 0); });
+  var sgn = function (x) { return (x.type === 'Income' ? 1 : -1) * num(x.amount); };
+  var open = sum(list.filter(function (x) { return from && x.date < from; }), sgn);
+  var inP = list.filter(function (x) { return inRange(x.date, from, to); });
+  var inc = inP.filter(function (x) { return x.type === 'Income'; }), exp = inP.filter(function (x) { return x.type !== 'Income'; });
+  var tin = sum(inc, function (x) { return num(x.amount); }), tout = sum(exp, function (x) { return num(x.amount); });
+  var bal = open;
+  var rows = inP.map(function (x) {
+    bal += sgn(x);
+    return [fdate(x.date), h('span', null, x.category, x.note ? ' \u00b7 ' + x.note : ''), x.type === 'Income' ? kes(num(x.amount)) : '', x.type !== 'Income' ? kes(num(x.amount)) : '', kes(bal)];
+  });
+  var catHeads = [{ h: 'Category' }, { h: 'Amount', cls: 'right' }];
+  return { title: 'Financial report', sub: (from ? fdate(from) : 'Start') + ' to ' + (to ? fdate(to) : 'today'), sign: true,
+    body: h('div', null,
+      sec('Summary', rkv([['Opening balance', kes(open)], ['Total income', kes(tin)], ['Total expenses', kes(tout)], ['Closing balance', kes(open + tin - tout)]])),
+      h('div', { class: 'cols two' },
+        sec('Income by category', rtable(catHeads, byCat(inc).map(function (c) { return [c[0], kes(c[1])]; }), ['Total', kes(tin)], 'No income in this period.')),
+        sec('Expenses by category', rtable(catHeads, byCat(exp).map(function (c) { return [c[0], kes(c[1])]; }), ['Total', kes(tout)], 'No expenses in this period.'))),
+      sec('Cash book', rtable([{ h: 'Date' }, { h: 'Details' }, { h: 'In', cls: 'right' }, { h: 'Out', cls: 'right' }, { h: 'Balance', cls: 'right' }], rows,
+        ['', 'Closing balance', kes(tin), kes(tout), kes(open + tin - tout)], 'No records in this period.'))) };
+}
+function repMembers() {
+  var list = S.D.members.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+  var rows = list.map(function (m, i) {
+    return [String(i + 1), m.name, m.nid, kes(mShares(m)), kes(mDiv(m)), kes(mWelfareIn(m)), kes(mLoanBal(m)), m.perf.grade || '-'];
+  });
+  return { title: 'Members register', sub: 'As at ' + fdate(today()) + ' \u00b7 ' + list.length + ' members', sign: true,
+    body: rtable([{ h: '#' }, { h: 'Name' }, { h: 'ID' }, { h: 'Shares', cls: 'right' }, { h: 'Dividends', cls: 'right' }, { h: 'Welfare paid', cls: 'right' }, { h: 'Loan balance', cls: 'right' }, { h: 'Rating' }],
+      rows, ['', 'Total', '', kes(sum(list, mShares)), kes(sum(list, mDiv)), kes(sum(list, mWelfareIn)), kes(sum(list, mLoanBal)), ''], 'No members yet.') };
+}
+function repLoans() {
+  var rows = [], tb = 0, td = 0, tp = 0;
+  S.D.members.forEach(function (m) { m.loans.forEach(function (l) { if (loanBal(l) > 0.005) rows.push({ m: m, l: l }); }); });
+  rows.sort(function (a, b) { return String(a.l.due || '9').localeCompare(String(b.l.due || '9')); });
+  var out = rows.map(function (x) {
+    var l = x.l, st = loanState(l); tb += loanBal(l); td += loanDue(l); tp += loanPaid(l);
+    return [x.m.name, fdate(l.date), l.purpose || 'Loan', kes(loanDue(l)), kes(loanPaid(l)), kes(loanBal(l)), fdate(l.due) || '-', st[0]];
+  });
+  return { title: 'Outstanding loans', sub: 'As at ' + fdate(today()) + ' \u00b7 ' + rows.length + ' loans', sign: true,
+    body: rtable([{ h: 'Member' }, { h: 'Given' }, { h: 'Purpose' }, { h: 'To repay', cls: 'right' }, { h: 'Repaid', cls: 'right' }, { h: 'Balance', cls: 'right' }, { h: 'Due' }, { h: 'Status' }],
+      out, ['Total', '', '', kes(td), kes(tp), kes(tb), '', ''], 'No outstanding loans.') };
+}
+function repActs(r) {
+  var list = S.D.activities.filter(function (a) { return inRange(a.date, r.from, r.to); }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || (a.created || 0) - (b.created || 0); });
+  return { title: 'Daily activities', sub: (r.from ? fdate(r.from) : 'Start') + ' to ' + (r.to ? fdate(r.to) : 'today'), sign: false,
+    body: rtable([{ h: 'Date' }, { h: 'Type' }, { h: 'Activity' }, { h: 'Amount', cls: 'right' }],
+      list.map(function (a) { return [fdate(a.date), a.kind || '', h('span', null, h('b', { text: a.title }), a.details ? ' \u2013 ' + a.details : ''), num(a.amount) ? kes(num(a.amount)) : '']; }), null, 'No activities in this period.') };
+}
+function repStmt(m) {
+  var asc = function (a, b) { return String(a.date).localeCompare(String(b.date)); };
+  var money = function (r) { return [fdate(r.date), r.note || '', kes(num(r.amount))]; };
+  var mh = [{ h: 'Date' }, { h: 'Note' }, { h: 'Amount', cls: 'right' }];
+  var repay = [];
+  m.loans.forEach(function (l) { (l.repayments || []).forEach(function (r) { repay.push({ date: r.date, p: l.purpose || 'Loan', a: r.amount }); }); });
+  repay.sort(asc);
+  return { title: 'Member statement', sub: m.name + ' \u00b7 ID ' + m.nid + ' \u00b7 as at ' + fdate(today()), sign: true,
+    body: h('div', null,
+      h('div', { class: 'cols two' },
+        sec('Member', rkv([['Name', m.name], ['ID number', m.nid], ['Phone', m.phone || '-'], ['Member since', fdate(m.joined) || '-'], ['Status', m.status || 'Active']])),
+        sec('Summary', rkv([['Total shares', kes(mShares(m))], ['Dividends earned', kes(mDiv(m))], ['Welfare paid in', kes(mWelfareIn(m))], ['Welfare received', kes(mWelfareOut(m))], ['Loan balance', kes(mLoanBal(m))]]))),
+      sec('Share contributions', rtable(mh, m.shares.slice().sort(asc).map(money), ['', 'Total', kes(mShares(m))], 'None recorded.')),
+      sec('Dividends', rtable(mh, m.dividends.slice().sort(asc).map(money), ['', 'Total', kes(mDiv(m))], 'None recorded.')),
+      sec('Loans', rtable([{ h: 'Given' }, { h: 'Purpose' }, { h: 'Borrowed', cls: 'right' }, { h: 'To repay', cls: 'right' }, { h: 'Repaid', cls: 'right' }, { h: 'Balance', cls: 'right' }, { h: 'Due' }, { h: 'Status' }],
+        m.loans.slice().sort(asc).map(function (l) { return [fdate(l.date), l.purpose || 'Loan', kes(num(l.principal)), kes(loanDue(l)), kes(loanPaid(l)), kes(loanBal(l)), fdate(l.due) || '-', loanState(l)[0]]; }), null, 'No loans.')),
+      repay.length ? sec('Loan repayments', rtable([{ h: 'Date' }, { h: 'Loan' }, { h: 'Amount', cls: 'right' }], repay.map(function (x) { return [fdate(x.date), x.p, kes(num(x.a))]; }), ['', 'Total', kes(sum(repay, function (x) { return num(x.a); }))])) : null,
+      sec('Welfare', rtable([{ h: 'Date' }, { h: 'Type' }, { h: 'Note' }, { h: 'Amount', cls: 'right' }], m.welfare.slice().sort(asc).map(function (r) { return [fdate(r.date), r.kind, r.note || '', kes(num(r.amount))]; }), null, 'None recorded.')),
+      sec('Projects', rtable([{ h: 'Project' }, { h: 'Status' }, { h: 'Contributed', cls: 'right' }, { h: 'Returns', cls: 'right' }], m.projects.map(function (p) { return [p.name, p.status, kes(num(p.contribution)), kes(num(p.returns))]; }), null, 'None recorded.')),
+      sec('Performance', rkv([['Rating', m.perf.grade || 'Not rated yet'], ['Meeting attendance', m.perf.attendance ? m.perf.attendance + '%' : '-'], ['Loan repayment', m.perf.repayment || '-'], ['Remarks', m.perf.remarks || '-']]))) };
+}
+
+function aReports() {
+  var members = S.D.members.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+  function box(title, text, children) { return h('div', { class: 'panel' }, h('h3', { text: title }), h('p', { class: 'muted small', style: 'margin:4px 0 12px', text: text }), children); }
+  function period(type, btn) {
+    return h('form', { class: 'form', onsubmit: function (e) { e.preventDefault(); var f = formData(e); openReport({ type: type, from: f.from, to: f.to }); } },
+      F('From', I('date', 'from', { value: yStart(), required: false })), F('To', I('date', 'to', { value: today(), required: false })), h('button', { class: 'btn primary', type: 'submit', text: btn }));
+  }
+  var sel = h('select', { name: 'uid', id: nextId() }, members.map(function (m) { return h('option', { value: m.uid, text: m.name }); }));
+  return h('div', { class: 'cols two' },
+    box('Financial report', 'Opening and closing balance, income and expenses by category, and the cash book for a period.', period('fin', 'Open financial report')),
+    box('Daily activities', 'Everything posted to the activity log in a period.', period('acts', 'Open activities report')),
+    box('Members register', 'Every member with shares, dividends, welfare, loan balance and rating.', h('button', { class: 'btn primary', text: 'Open members register', onclick: function () { openReport({ type: 'members' }); } })),
+    box('Outstanding loans', 'Every loan not yet fully repaid, with balances and due dates.', h('button', { class: 'btn primary', text: 'Open loans report', onclick: function () { openReport({ type: 'loans' }); } })),
+    box('Member statement', 'One member\u2019s full record. You can also open it from the member\u2019s own page.', members.length
+      ? h('form', { class: 'form', onsubmit: function (e) { e.preventDefault(); openReport({ type: 'stmt', uid: formData(e).uid }); } }, F('Member', sel), h('button', { class: 'btn primary', type: 'submit', text: 'Open statement' }))
+      : h('div', { class: 'empty', text: 'Add a member first.' })));
+}
+
+/* ---------- render + boot ---------- */
+function render() {
+  var root = $('#root');
+  if (!root) return;
+  root.replaceChildren(S.booting ? h('div', { class: 'splash', text: 'Loading\u2026' }) :
+    S.role === 'member' ? memberView() : S.role === 'admin' ? adminView() : loginView());
+}
+
+async function boot() {
+  S.vault = readVault();
+  render();
+  capP = (window.claude && window.claude.use) ? window.claude.use('artifact').then(function (a) { return a; }, function () { return null; }) : Promise.resolve(null);
+  try {
+    var raw = sessionStorage.getItem('hope.k');
+    if (raw && S.vault && S.vault.admin) {
+      var o = JSON.parse(raw);
+      var key = await crypto.subtle.importKey('raw', fromB64(o.k), 'AES-GCM', true, ['encrypt', 'decrypt']);
+      var d = await open(key, S.vault.admin);
+      await startAdmin(d, key, fromB64(o.s));
+    }
+  } catch (e) { try { sessionStorage.removeItem('hope.k'); } catch (_) {} }
+  S.booting = false;
+  render();
+}
+boot();
+})();
+</script></body></html>
